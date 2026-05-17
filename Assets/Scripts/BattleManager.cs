@@ -146,7 +146,7 @@ public class BattleManager : MonoBehaviour
 
     public IEnumerator RunTurn()
     {
-        if (ownedPet.isAttacking)
+        if (ownedPet.GetState() == PastryPet.State.Attacking)
         {
             if (ownedPet.GetSpeed() >= enemyPet.GetSpeed())
             {
@@ -192,8 +192,6 @@ public class BattleManager : MonoBehaviour
 
                 battlePanel.SetActive(false);
             }
-
-            ownedPet.isAttacking = false;
         }
         else
         {
@@ -201,13 +199,12 @@ public class BattleManager : MonoBehaviour
 
             CheckForKnockouts();
 
-            if (ownedPet.hasDodged)
+            if (ownedPet.GetState() == PastryPet.State.Dodged)
             {
                 battlePanel.SetActive(true);
                 battleText.text = $"{ownedPet.GetName()} has successfully dodged the attack!";
-                ownedPet.hasDodged = false;
             }
-            else if (!ownedPet.hasDodged && !ownedPet.hasDefended)
+            else if (ownedPet.GetState() != PastryPet.State.Dodged && ownedPet.GetState() != PastryPet.State.Defending)
             {
                 if (CheckSuperEffective(enemyPet)) yield return new WaitForSeconds(2f);
                 if (CheckCriticalHit(enemyPet)) yield return new WaitForSeconds(2f);
@@ -215,13 +212,12 @@ public class BattleManager : MonoBehaviour
                 battleText.text = $"{ownedPet.GetName()} failed to dodge the attack and took {ownedPet.damageToTake} damage!";
             }
 
-            if (ownedPet.hasDefended)
+            if (ownedPet.GetState() == PastryPet.State.Defending)
             {
                 if (CheckSuperEffective(enemyPet)) yield return new WaitForSeconds(2f);
                 if (CheckCriticalHit(enemyPet)) yield return new WaitForSeconds(2f);
                 battlePanel.SetActive(true);
                 battleText.text = $"{ownedPet.GetName()} took {ownedPet.damageToTake} damage!";
-                ownedPet.hasDefended = false;
             }
 
             yield return new WaitForSeconds(2f);
@@ -229,8 +225,8 @@ public class BattleManager : MonoBehaviour
             battlePanel.SetActive(false);
         }
 
-        ownedPet.damageToTake = 0;
-        enemyPet.damageToTake = 0;
+        ownedPet.SetState(PastryPet.State.Idle);
+        enemyPet.SetState(PastryPet.State.Idle);
 
         team.SaveMembers();
     }

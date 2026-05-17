@@ -31,6 +31,15 @@ public class PastryPet
         Default
     }
 
+    public enum State
+    {
+        Idle,
+        Attacking,
+        Defending,
+        Dodging,
+        Dodged
+    }
+
     private string name;
     private Species species = Species.Default;
     private Type type = Type.Basic;
@@ -41,6 +50,7 @@ public class PastryPet
     private int defense;
     private int speed;
     private int level;
+    private State state;
 
     private int exp;
     private int expToLvl;
@@ -50,13 +60,8 @@ public class PastryPet
     public Sprite[] sprites;
     public SpriteRenderer spriteRenderer;
 
-    public bool isAttacking = false;
-    public bool isDefending = false;
-    public bool isDodging = false;
     public bool hitCritical;
     public bool hitSuperEffective;
-    public bool hasDodged = false;
-    public bool hasDefended = false;
 
     public string GetName() { return name; }
     public Species GetSpecies() { return species; }
@@ -71,7 +76,8 @@ public class PastryPet
     public int GetExp() { return exp; }
     public int GetExpToLevel() { return expToLvl; }
     public bool GetKnockedOut() { return knockedOut; }
-    
+    public State GetState() { return state; }
+
 
     public void SetName(string value) { name = value; }
     public void SetSpecies (Species value) { species = value; }
@@ -86,6 +92,7 @@ public class PastryPet
     public void SetExp(int value) { exp = value; }
     public void SetExpToLevel(int value) { expToLvl = value; }
     public void SetKnockedOut(bool value) { knockedOut = value; }
+    public void SetState(State value) { state = value; }
 
     public void OnLevelUp(int remainingExp)
     {
@@ -98,6 +105,14 @@ public class PastryPet
 
         exp = remainingExp;
         expToLvl = level * random.Next(3, 5);
+    }
+
+    public void CheckState()
+    {
+        if (state == State.Idle)
+        {
+            damageToTake = 0;
+        }    
     }
 
     public void OnGetAttacked(PastryPet opp)
@@ -118,26 +133,18 @@ public class PastryPet
             opp.hitCritical = true;
         }
         
-        if (this.isDefending)
+        if (state == State.Defending)
         {
             damageToTake = damageToTake / 2;
-            hasDefended = true;
-            isDefending = false;
         }
 
-        if (this.isDodging)
+        if (state == State.Dodging)
         {
             if (random.Next(11) == 5)
             {
                 damageToTake = 0;
-                hasDodged = true;
+                state = State.Dodged;
             }
-            else
-            {
-                hasDodged = false;
-            }
-
-            isDodging = false;
         }
 
         this.SetHealth(GetHealth() - damageToTake);

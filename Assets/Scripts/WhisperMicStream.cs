@@ -101,30 +101,29 @@ public class WhisperMicStream : MonoBehaviour
         switch (cleanedText)
         {
             case "attack":
-                battleManager.ownedPet.isAttacking = true;
-                StartCoroutine(battleManager.RunTurn());
-                whisperPanel.SetActive(true);
-                return;
+                battleManager.ownedPet.SetState(PastryPet.State.Attacking);
+                break;
             case "defend":
-                battleManager.ownedPet.isDefending = true;
-                StartCoroutine(battleManager.RunTurn());
-                whisperPanel.SetActive(true);
-                return;
+                battleManager.ownedPet.SetState(PastryPet.State.Defending);
+                break;
             case "dodge":
-                battleManager.ownedPet.isDodging = true;
-                StartCoroutine(battleManager.RunTurn());
-                whisperPanel.SetActive(true);
-                return;
+                battleManager.ownedPet.SetState(PastryPet.State.Dodging);
+                break;
             case "switch":
                 battleManager.team.SaveMembers();
                 Debug.Log("Team Members Saved Successfully");
                 battleManager.SwitchMember();
-                StartCoroutine(battleManager.RunTurn());
-                whisperPanel.SetActive(true);
-                return;
+                break;
             default:
                 whisperPanel.SetActive(true);
-                return;
+                break;
+        }
+
+        if (battleManager.ownedPet.GetState() != PastryPet.State.Idle)
+        {
+            StartCoroutine(battleManager.RunTurn());
+            whisperPanel.SetActive(true);
+            StartCoroutine(RecordAndTranscribe());
         }
     }
 
