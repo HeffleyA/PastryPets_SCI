@@ -44,7 +44,7 @@ public class BakingNPC : MonoBehaviour
     private string coreUsed = "";
     private string specialUsed = "";
 
-    private PastryPet pet = new PastryPet();
+    private PastryPet pet = new OwnedPastryPet();
 
     private BakingSystem system = new BakingSystem();
 

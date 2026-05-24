@@ -12,7 +12,7 @@ public class BakingSystem
         inventory.LoadItems();
         team.LoadMembers();
 
-        PastryPet pet = new PastryPet();
+        PastryPet pet = new OwnedPastryPet();
 
         inventory.UseItem("Baking_Kit", 1);
 

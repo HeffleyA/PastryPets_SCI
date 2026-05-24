@@ -101,17 +101,17 @@ public class WhisperMicStream : MonoBehaviour
         switch (cleanedText)
         {
             case "attack":
-                battleManager.ownedPet.isAttacking = true;
+                battleManager.ownedPet.IsAttacking = true;
                 StartCoroutine(battleManager.RunTurn());
                 whisperPanel.SetActive(true);
                 return;
             case "defend":
-                battleManager.ownedPet.isDefending = true;
+                battleManager.ownedPet.IsDefending = true;
                 StartCoroutine(battleManager.RunTurn());
                 whisperPanel.SetActive(true);
                 return;
             case "dodge":
-                battleManager.ownedPet.isDodging = true;
+                battleManager.ownedPet.IsDodging = true;
                 StartCoroutine(battleManager.RunTurn());
                 whisperPanel.SetActive(true);
                 return;

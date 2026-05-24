@@ -34,8 +34,8 @@ public class BattleManager : MonoBehaviour
 
     public PastryPetTeam team = new PastryPetTeam();
 
-    public PastryPet ownedPet = new PastryPet();
-    private PastryPet enemyPet = new PastryPet();
+    public OwnedPastryPet ownedPet = new OwnedPastryPet();
+    private EnemyPastryPet enemyPet = new EnemyPastryPet();
 
     System.Random random = new System.Random();
 
@@ -52,86 +52,24 @@ public class BattleManager : MonoBehaviour
 
         inventory.LoadItems();
 
-        enemyPet.SetType(PastryPet.Type.Pyro);
-        enemyPet.SetLevel(5);
-
-        switch (random.Next(5))
-        {
-            case 0:
-                enemyPet.SetSpecies(PastryPet.Species.Cookiedile);
-                break;
-            case 1:
-                enemyPet.SetSpecies(PastryPet.Species.Puppuff);
-                break;
-            case 2:
-                enemyPet.SetSpecies(PastryPet.Species.Cupcat);
-                break;
-            case 3:
-                enemyPet.SetSpecies(PastryPet.Species.Bonbonny);
-                break;
-            case 4:
-                enemyPet.SetSpecies(PastryPet.Species.Moofin);
-                break;
-            default:
-                break;
-        }
-        enemyPet.SetName(enemyPet.GetSpecies().ToString());
-
-        switch(random.Next(10))
-        {
-            case 0:
-                enemyPet.SetType(PastryPet.Type.Basic);
-                break;
-            case 1:
-                enemyPet.SetType(PastryPet.Type.Pyro);
-                break;
-            case 2:
-                enemyPet.SetType(PastryPet.Type.Aqua);
-                break;
-            case 3:
-                enemyPet.SetType(PastryPet.Type.Gaia);
-                break;
-            case 4:
-                enemyPet.SetType(PastryPet.Type.Terra);
-                break;
-            case 5:
-                enemyPet.SetType(PastryPet.Type.Spark);
-                break;
-            case 6:
-                enemyPet.SetType(PastryPet.Type.Toxic);
-                break;
-            case 7:
-                enemyPet.SetType(PastryPet.Type.Metallic);
-                break;
-            case 8:
-                enemyPet.SetType(PastryPet.Type.Aero);
-                break;
-            case 9:
-                enemyPet.SetType(PastryPet.Type.Arcane);
-                break;
-            default:
-                break;
-        }
-
-        enemyPet.AssignWeakTo();
-        enemyPet.AssignBaseStats();
+        enemyPet.CreateEnemyPet();
         SetSprite($"{enemyPet.GetSpecies()}{enemyPet.GetType()}_1", enemyPet, enemyRender);
 
         team.LoadMembers();
 
         if (team.GetMember1 != null && team.GetMember1.GetHealth() > 0)
         {
-            ownedPet = team.GetMember1;
+            ownedPet = (OwnedPastryPet)team.GetMember1;
         }
         else if (team.GetMember2 != null && team.GetMember2.GetHealth() > 0)
         {
             team.GetMember1.SetKnockedOut(true);
-            ownedPet = team.GetMember2;
+            ownedPet = (OwnedPastryPet)team.GetMember2;
         }
         else if (team.GetMember3 != null && team.GetMember3.GetHealth() > 0)
         {
             team.GetMember2.SetKnockedOut(true);
-            ownedPet = team.GetMember3;
+            ownedPet = (OwnedPastryPet)team.GetMember3;
         }
         else
         {
@@ -392,19 +330,19 @@ public class BattleManager : MonoBehaviour
 
         if (ownedPet == team.GetMember1 && team.GetMember2 != null && team.GetMember2.GetKnockedOut() == false)
         {
-            ownedPet = team.GetMember2;
+            ownedPet = (OwnedPastryPet)team.GetMember2;
         }
         else if (ownedPet == team.GetMember2 && team.GetMember3 != null && team.GetMember3.GetKnockedOut() == false)
         {
-            ownedPet = team.GetMember3;
+            ownedPet = (OwnedPastryPet)team.GetMember3;
         }
         else if (ownedPet == team.GetMember2 && team.GetMember3 == null && team.GetMember1.GetKnockedOut() == false)
         {
-            ownedPet = team.GetMember1;
+            ownedPet = (OwnedPastryPet)team.GetMember1;
         }
         else if (ownedPet == team.GetMember3 && team.GetMember1 != null && team.GetMember1.GetKnockedOut() == false)
         {
-            ownedPet = team.GetMember1;
+            ownedPet = (OwnedPastryPet)team.GetMember1;
         }
 
         SetSprite($"{ownedPet.GetSpecies()}{ownedPet.GetType()}_0", ownedPet, ownedRender);

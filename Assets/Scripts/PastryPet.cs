@@ -2,9 +2,9 @@ using System;
 using UnityEngine;
 
 [RequireComponent(typeof(SpriteRenderer))]
-public class PastryPet
+public abstract class PastryPet
 {
-    System.Random random = new System.Random();
+    protected System.Random random = new System.Random();
 
     public enum Species
     {
@@ -31,36 +31,39 @@ public class PastryPet
         Default
     }
 
-    private string name;
-    private Species species = Species.Default;
-    private Type type = Type.Basic;
-    private Type weakTo = Type.Basic;
-    private int maxHealth;
-    private int health;
-    private int attack;
-    private int defense;
-    private int speed;
-    private int level;
+    protected string name;
+    protected Species species = Species.Default;
+    public Type type = Type.Basic;
+    protected Type weakTo = Type.Basic;
+    public int maxHealth;
+    public int health;
+    protected int attack;
+    protected int defense;
+    protected int speed;
+    protected int level;
 
-    private int exp;
-    private int expToLvl;
-    private bool knockedOut;
+    protected int exp;
+    protected int expToLvl;
+    protected bool knockedOut;
     public int damageToTake = 0;
 
-    public Sprite[] sprites;
-    public SpriteRenderer spriteRenderer;
+    protected Sprite[] sprites;
+    protected SpriteRenderer spriteRenderer;
 
     public bool isAttacking = false;
-    public bool isDefending = false;
-    public bool isDodging = false;
+    protected bool isDefending = false;
+    protected bool isDodging = false;
     public bool hitCritical;
     public bool hitSuperEffective;
     public bool hasDodged = false;
     public bool hasDefended = false;
 
-    public string GetName() { return name; }
+    public abstract string GetName();
+    public abstract int GetExp();
+    public abstract int GetExpToLevel();
+
     public Species GetSpecies() { return species; }
-    public Type GetType() { return type; }
+    protected Type GetType() { return type; }
     public Type GetWeakTo() { return weakTo; }
     public int GetMaxHealth() { return maxHealth; }
     public int GetHealth() { return health; }
@@ -68,12 +71,12 @@ public class PastryPet
     public int GetDefense() { return defense; }
     public int GetSpeed() { return speed; }
     public int GetLevel() { return level; }
-    public int GetExp() { return exp; }
-    public int GetExpToLevel() { return expToLvl; }
     public bool GetKnockedOut() { return knockedOut; }
-    
 
-    public void SetName(string value) { name = value; }
+    public abstract void SetName(string value);
+    public abstract void SetExp(int value);
+    public abstract void SetExpToLevel(int value);
+
     public void SetSpecies (Species value) { species = value; }
     public void SetType(Type value) { type = value; }
     public void SetWeakTo(Type value) { weakTo = value; }
@@ -83,70 +86,13 @@ public class PastryPet
     public void SetDefense(int value) { defense = value; }
     public void SetSpeed(int value) { speed = value; }
     public void SetLevel(int value) { level = value; }
-    public void SetExp(int value) { exp = value; }
-    public void SetExpToLevel(int value) { expToLvl = value; }
     public void SetKnockedOut(bool value) { knockedOut = value; }
 
-    public void OnLevelUp(int remainingExp)
-    {
-        level++;
+    public abstract void OnLevelUp(int remainingExp);
 
-        health = (int)(health + ((health * 0.1)) / 2);
-        attack = (int)(attack + ((attack * 0.1)) / 2);
-        defense = (int)(defense + ((defense * 0.1)) / 2);
-        speed = (int)(speed + ((speed * 0.1)) / 2);
+    public abstract void OnGetAttacked(PastryPet opp);
 
-        exp = remainingExp;
-        expToLvl = level * random.Next(3, 5);
-    }
-
-    public void OnGetAttacked(PastryPet opp)
-    {
-        damageToTake += (int)(opp.GetAttack() * 0.1);
-
-        if (opp.type == this.weakTo)
-        {
-            int damageMod = damageToTake / 2;
-            damageToTake += damageMod;
-            opp.hitSuperEffective = true;
-        }
-
-        if (random.Next(16) == 5)
-        {
-            int damageMod = damageToTake / 2;
-            damageToTake += damageMod;
-            opp.hitCritical = true;
-        }
-        
-        if (this.isDefending)
-        {
-            damageToTake = damageToTake / 2;
-            hasDefended = true;
-            isDefending = false;
-        }
-
-        if (this.isDodging)
-        {
-            if (random.Next(11) == 5)
-            {
-                damageToTake = 0;
-                hasDodged = true;
-            }
-            else
-            {
-                hasDodged = false;
-            }
-
-            isDodging = false;
-        }
-
-        this.SetHealth(GetHealth() - damageToTake);
-    }
-
-    public void OnKnockedOut()
-    {
-
-    }
+    protected abstract void OnKnockedOut();
 
     public void AssignWeakTo()
     {
@@ -228,5 +174,25 @@ public class PastryPet
                 speed = random.Next(45, 50);
                 return;
         }
+    }
+
+    // Add these public properties to expose the protected fields for external access
+
+    public bool IsAttacking
+    {
+        get => isAttacking;
+        set => isAttacking = value;
+    }
+
+    public bool IsDefending
+    {
+        get => isDefending;
+        set => isDefending = value;
+    }
+
+    public bool IsDodging
+    {
+        get => isDodging;
+        set => isDodging = value;
     }
 }
